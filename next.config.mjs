@@ -1,5 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Short link for the slides: /slides -> the PDF in /public
+  async redirects() {
+    return [{ source: "/slides", destination: "/How-AI-Works.pdf", permanent: false }];
+  },
   // Lets phones on the same wifi use the dev server (npm run dev) via this PC's IP.
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
   // Keep these server-only packages out of the bundler; Node loads them directly.

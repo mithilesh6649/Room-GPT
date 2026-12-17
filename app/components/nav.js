@@ -24,6 +24,7 @@ export function TopNav({ count }) {
             {label}
           </Link>
         ))}
+        <a href="/How-AI-Works.pdf" download="How-AI-Works.pdf">Slides (PDF)</a>
       </nav>
     </header>
   );

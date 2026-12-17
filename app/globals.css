@@ -98,6 +98,15 @@ button, input, textarea { font: inherit; color: inherit; }
 .joined-name { font-family: var(--display); font-weight: 800; font-size: 38px; text-align: center; margin: 6px 0 2px; line-height: 1.1; }
 .joined-meta { text-align: center; color: #5a608a; margin: 0 0 16px; }
 .join-note { color: var(--mist); font-size: 14px; margin-top: 18px; }
+.slides {
+  display: flex; align-items: center; gap: 14px; margin-top: 18px;
+  background: var(--paper); color: var(--text-dark); text-decoration: none;
+  border-radius: 14px; padding: 14px 16px; border: 3px solid var(--glow);
+}
+.slides.compact { margin: 0 0 18px; border-width: 2px; padding: 10px 14px; }
+.slides b { display: block; font-family: var(--display); font-size: 19px; }
+.slides small { display: block; color: #5a608a; font-size: 13px; }
+.slides-icon { background: var(--badge); color: var(--paper); font-weight: 800; font-size: 13px; border-radius: 8px; padding: 10px 8px; flex: none; }
 .matches { margin-top: 26px; }
 .matches h2 { font-family: var(--display); font-weight: 800; font-size: 26px; margin: 0 0 4px; }
 .matches-sub, .matches-empty { color: var(--mist); font-size: 14px; margin: 0 0 14px; }

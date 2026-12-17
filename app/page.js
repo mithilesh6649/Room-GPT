@@ -53,6 +53,19 @@ function deviceId() {
   return id;
 }
 
+// Download link for the workshop slides (public/How-AI-Works.pdf).
+function SlidesLink({ compact = false }) {
+  return (
+    <a className={`slides ${compact ? "compact" : ""}`} href="/How-AI-Works.pdf" download="How-AI-Works.pdf">
+      <span className="slides-icon" aria-hidden="true">PDF</span>
+      <span>
+        <b>Download the slides</b>
+        <small>How AI Works · 19 MB</small>
+      </span>
+    </a>
+  );
+}
+
 // After joining: the 3 people whose embeddings are closest to yours.
 function Matches() {
   const [matches, setMatches] = useState(null);
@@ -161,6 +174,7 @@ export default function JoinPage() {
             <button className="btn btn-ghost" onClick={() => setJoined(false)}>Edit my details</button>
           </div>
         </div>
+        <SlidesLink />
         <Matches />
         <p className="join-note">
           Your details are turned into an embedding and saved in a vector database for this session only.
@@ -172,6 +186,7 @@ export default function JoinPage() {
 
   return (
     <main className="join">
+      <SlidesLink compact />
       <p className="join-intro">
         <strong>Join the room.</strong> Fill this in and the AI on the big screen will know who is here.
         Share only what you are happy for the room to see.
