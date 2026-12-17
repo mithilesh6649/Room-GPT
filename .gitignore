@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.data/
+.vercel/
+.env
+.env.local
+.env*.local
+kye
+_t.mjs
