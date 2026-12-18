@@ -123,6 +123,12 @@ a strong,strong a{color:#4338ca}
   #ovw.open{display:block}
   #ovw .ovh{display:flex;align-items:baseline;gap:16px;color:#c7d2fe;margin-bottom:16px}
   #ovw .ovh b{color:#fff;font-size:24px}
+  #ovw .ovh{flex-wrap:wrap;align-items:center}
+  #ovw .ovs{flex:0 1 420px;min-width:220px;height:42px;border-radius:10px;border:2px solid rgba(129,140,248,.55);background:rgba(255,255,255,.08);color:#fff;font:500 16px 'Segoe UI',sans-serif;padding:0 14px;outline:none}
+  #ovw .ovs:focus{border-color:#22d3ee;background:rgba(255,255,255,.12)}
+  #ovw .ovs::placeholder{color:#94a3b8}
+  #ovw .ovc{color:#22d3ee;font-weight:700}
+  #ovw .ovn{display:none;color:#c7d2fe;font:500 18px 'Segoe UI',sans-serif;margin:30px 0}
   #ovw .ovg{display:grid;grid-template-columns:repeat(auto-fill,minmax(256px,1fr));gap:16px}
   #ovw .th{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:10px;cursor:pointer;outline:2px solid transparent;transition:outline-color .2s,transform .2s}
   #ovw .th:hover{outline-color:#818cf8;transform:translateY(-2px)}
@@ -776,10 +782,27 @@ a strong,strong a{color:#4338ca}
   document.body.appendChild(ui);
   // overview grid
   const ov = document.createElement('div'); ov.id = 'ovw';
-  ov.innerHTML = '<div class="ovh"><b>All slides</b><span>Click a slide to open it · Esc to close</span></div><div class="ovg"></div>';
-  const g = ov.querySelector('.ovg');
+  ov.innerHTML = '<div class="ovh"><b>All slides</b><input class="ovs" type="search" placeholder="Search slides, e.g. embedding, Pinecone, fine-tuning" aria-label="Search slides" autocomplete="off"><span class="ovc"></span><span>Click a slide to open it · Enter opens the first match · Esc to close</span></div><div class="ovg"></div><p class="ovn">No slide matches this search.</p>';
+  const g = ov.querySelector('.ovg'), q = ov.querySelector('.ovs'), qc = ov.querySelector('.ovc'), qn = ov.querySelector('.ovn');
+  // Text to search per slide. Picture slides have no text, so they also get the title of the topic they follow.
+  let lastTitle = '';
+  const hay = S.map((s) => { const h = s.querySelector('h2,h1'); if (h && !s.classList.contains('im')) lastTitle = h.textContent; return (s.textContent + ' ' + lastTitle).toLowerCase().replace(/\s+/g, ' '); });
   S.forEach((s, j) => { const t = document.createElement('div'); t.className = 'th'; const c = s.cloneNode(true); c.classList.remove('on'); c.removeAttribute('style'); t.appendChild(c); t.insertAdjacentHTML('beforeend', '<span class="tn">' + (j + 1) + '</span>'); t.onclick = () => { closeOv(); show(j); }; g.appendChild(t); });
   document.body.appendChild(ov);
+  const scaleThumbs = () => { const t0 = [...g.children].find((t) => t.offsetParent); if (t0) document.documentElement.style.setProperty('--tk', t0.clientWidth / 1280); };
+  function search() {
+    const words = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    let n = 0;
+    [...g.children].forEach((t, j) => { const ok = words.every((w) => hay[j].includes(w)); t.style.display = ok ? '' : 'none'; if (ok) n++; });
+    qc.textContent = words.length ? n + ' of ' + N + ' slides' : '';
+    qn.style.display = words.length && !n ? 'block' : 'none';
+    scaleThumbs();
+  }
+  q.addEventListener('input', search);
+  q.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { const j = [...g.children].findIndex((t) => t.style.display !== 'none'); if (j >= 0) { closeOv(); show(j); } }
+    if (e.key === 'Escape' && q.value) { q.value = ''; search(); e.stopPropagation(); }
+  });
   const fill = ui.querySelector('.fill'), cnt = ui.querySelector('.cnt'), ttl = ui.querySelector('.ttl');
   const BAR = 68;
   const fit = () => { const h = innerHeight - BAR; document.documentElement.style.setProperty('--k', Math.min(innerWidth / 1280, h / 720)); document.documentElement.style.setProperty('--top', (h / 2) + 'px'); };
@@ -791,7 +814,7 @@ a strong,strong a{color:#4338ca}
     [...g.children].forEach((t, j) => t.classList.toggle('cur', j === i));
     history.replaceState(null, '', '#' + (i + 1));
   }
-  const openOv = () => { ov.classList.add('open'); const t0 = g.children[0]; if (t0) document.documentElement.style.setProperty('--tk', t0.clientWidth / 1280); const c = g.children[i]; c && c.scrollIntoView({ block: 'center' }); };
+  const openOv = () => { ov.classList.add('open'); scaleThumbs(); const c = g.children[i]; c && c.offsetParent && c.scrollIntoView({ block: 'center' }); q.focus({ preventScroll: true }); q.select(); };
   const closeOv = () => ov.classList.remove('open');
   const fs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
   ui.querySelector('.prev').onclick = () => show(i - 1);
@@ -802,9 +825,12 @@ a strong,strong a{color:#4338ca}
   let hideT; const wake = () => { document.body.classList.remove('idle'); clearTimeout(hideT); hideT = setTimeout(() => document.body.classList.add('idle'), 2500); };
   addEventListener('mousemove', wake); addEventListener('mousedown', wake); wake();
   addEventListener('resize', fit);
+  addEventListener('resize', () => ov.classList.contains('open') && scaleThumbs());
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { closeOv(); return; }
-    if (e.key === 'g' || e.key === 'G') { ov.classList.contains('open') ? closeOv() : openOv(); return; }
+    if (e.target === q) return; // typing in the search box: no shortcuts
+    if (e.key === '/') { openOv(); e.preventDefault(); return; }
+    if (e.key === 'g' || e.key === 'G') { e.preventDefault(); ov.classList.contains('open') ? closeOv() : openOv(); return; } // preventDefault: don't type the "g" into the search box that just got focus
     if (ov.classList.contains('open')) return;
     if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { show(i + 1); e.preventDefault(); }
     else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { show(i - 1); e.preventDefault(); }
