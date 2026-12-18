@@ -56,13 +56,18 @@ function deviceId() {
 // Download link for the workshop slides (public/How-AI-Works.pdf).
 function SlidesLink({ compact = false }) {
   return (
-    <a className={`slides ${compact ? "compact" : ""}`} href="/How-AI-Works.pdf" download="How-AI-Works.pdf">
-      <span className="slides-icon" aria-hidden="true">PDF</span>
-      <span>
-        <b>Download the slides</b>
-        <small>How AI Works · 19 MB</small>
-      </span>
-    </a>
+    <div className={`slides-wrap ${compact ? "compact" : ""}`}>
+      <a className="slides" href="/How-AI-Works.pdf" download="How-AI-Works.pdf">
+        <span className="slides-icon" aria-hidden="true">PDF</span>
+        <span>
+          <b>Download the slides</b>
+          <small>How AI Works · 19 MB</small>
+        </span>
+      </a>
+      <a className="slides-web" href="/deck/index.html" target="_blank" rel="noopener">
+        Or open the web version of the deck
+      </a>
+    </div>
   );
 }
 

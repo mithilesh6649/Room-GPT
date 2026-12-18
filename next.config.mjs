@@ -2,7 +2,11 @@
 const nextConfig = {
   // Short link for the slides: /slides -> the PDF in /public
   async redirects() {
-    return [{ source: "/slides", destination: "/How-AI-Works.pdf", permanent: false }];
+    return [
+      { source: "/slides", destination: "/How-AI-Works.pdf", permanent: false },
+      // The HTML deck loads images from "imgj/…" relative to itself, so it lives in /deck/
+      { source: "/deck", destination: "/deck/index.html", permanent: false },
+    ];
   },
   // Lets phones on the same wifi use the dev server (npm run dev) via this PC's IP.
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],

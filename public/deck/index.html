@@ -1,0 +1,812 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>How AI Works</title><style>@page{size:1280px 720px;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;color:#1e293b;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#src{display:none}
+.s{width:1280px;height:720px;position:relative;overflow:hidden;break-after:page;page-break-after:always;display:flex;flex-direction:column;
+  background:radial-gradient(1000px 520px at 105% -10%,rgba(99,102,241,.22),transparent 60%),radial-gradient(800px 460px at -5% 110%,rgba(34,211,238,.16),transparent 60%),linear-gradient(160deg,#eef1fb,#f6f7fc 45%,#eef3fa)}
+/* big faded topic number */
+.s[data-num]::after{content:attr(data-num);position:absolute;right:46px;top:-34px;font:800 170px/1 'Segoe UI',sans-serif;letter-spacing:-.04em;color:rgba(79,70,229,.07);pointer-events:none}
+
+/* header */
+.hd{display:flex;align-items:center;gap:22px;padding:30px 72px 16px 64px;position:relative;z-index:1}
+.num{flex:none;min-width:84px;height:60px;padding:0 18px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#4f46e5,#0891b2);color:#fff;font:700 30px/1 'Segoe UI',sans-serif;box-shadow:0 8px 20px rgba(79,70,229,.28)}
+h2{font-family:'Segoe UI Semibold','Segoe UI',sans-serif;font-weight:600;font-size:46px;line-height:1.12;color:#0b1437;letter-spacing:-.015em}
+
+/* body = white card */
+.bd{flex:1;margin:4px 56px 14px 56px;padding:24px 40px 18px 40px;overflow:hidden;position:relative;z-index:1;
+  background:#fff;border:1px solid #e6e9f4;border-radius:24px;box-shadow:0 18px 40px -18px rgba(30,41,99,.25),0 2px 6px rgba(30,41,99,.05)}
+.bd>*{margin-bottom:.34em}
+p.blk{font-size:1em;line-height:1.42;color:#1f2937}
+/* labelled paragraphs */
+p.blk.def,p.blk.why,p.blk.key{padding:.32em .6em;border-radius:.45em}
+p.blk.def{background:#f1f3ff}
+p.blk.why{background:#ecfbfd}
+p.blk.key{background:#fdf4ff}
+p.blk.def>strong:first-child{color:#4338ca}
+p.blk.why>strong:first-child{color:#0e7490}
+p.blk.key>strong:first-child{color:#a21caf}
+p.blk>strong:first-child{color:#312e81}
+/* sub headings as chips */
+h3.blk{display:table;font-family:'Segoe UI Semibold','Segoe UI',sans-serif;font-weight:600;font-size:1.02em;color:#3730a3;margin-top:.25em;margin-bottom:.32em;
+  padding:.12em .7em;border-radius:.6em;background:linear-gradient(90deg,#e0e7ff,#cffafe)}
+h4.blk{font-size:1em;line-height:1.35;color:#0e7490;margin-top:.25em}
+h4.blk strong{color:#0e7490;font-weight:700}
+/* bullets with check icons */
+ul.blk{list-style:none;margin-bottom:.2em}
+ul.blk li{position:relative;padding-left:1.45em;font-size:1em;line-height:1.38;color:#1f2937}
+ul.blk li::before{content:'\2713';position:absolute;left:0;top:.2em;width:1.05em;height:1.05em;border-radius:50%;
+  background:linear-gradient(135deg,#6366f1,#06b6d4);color:#fff;font-size:.78em;font-weight:700;line-height:1.05em;text-align:center}
+strong{color:#312e81;font-weight:700}
+/* links as buttons */
+a{color:#4338ca;text-decoration:none;font-weight:600;background:#eef0ff;border:1px solid #c7d2fe;border-radius:.4em;padding:0 .35em;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;overflow-wrap:anywhere}
+a::after{content:' \2197';font-weight:700;color:#6366f1}
+a strong,strong a{color:#4338ca}
+
+/* footer */
+.ft{display:flex;justify-content:space-between;align-items:center;padding:0 72px 0 64px;height:38px;flex:none;font-size:14px;color:#8a96b3;letter-spacing:.06em}
+.ft span:first-child{text-transform:uppercase;font-weight:600}
+
+/* dark slides: objective cover + notes */
+.cover,.note{background:radial-gradient(800px 500px at 85% 15%,#3730a3,transparent 60%),radial-gradient(700px 520px at 100% 110%,rgba(8,145,178,.55),transparent 60%),#0b1437;color:#e0e7ff}
+.cover .ft,.note .ft{border-top-color:rgba(255,255,255,.12);color:#8191b8}
+.cv{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 130px;font-size:38px;line-height:1.5;color:#e0e7ff}
+.cv strong{display:block;color:#67e8f9;font-size:22px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:18px}
+.nt{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 110px}
+.tag{align-self:flex-start;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);border-radius:30px;padding:7px 20px;font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:#c7d2fe;margin-bottom:22px}
+.nt h1{font-family:'Segoe UI Semibold','Segoe UI',sans-serif;font-size:84px;line-height:1.05;color:#fff;letter-spacing:-.02em;margin-bottom:18px}
+.lead{font-size:27px;line-height:1.45;color:#c7d2fe;max-width:980px;margin-bottom:30px}
+.howto{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.howto div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:18px 20px}
+.howto b{display:block;color:#67e8f9;font-size:22px;margin-bottom:6px}
+.howto span{font-size:22px;line-height:1.4;color:#e0e7ff}
+.howto em{font-style:normal;font-weight:700;color:#fff}
+
+/* image slides */
+.im{background:#fff}.im::after{display:none}
+.im img{width:1280px;height:720px;object-fit:contain;display:block}
+.nt h1 .hl{display:block;font-size:.62em;margin-top:.12em;background:linear-gradient(90deg,#67e8f9,#a5b4fc 55%,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead .lc{color:#67e8f9;font-weight:700}
+.start .nt h1{font-size:76px;margin-bottom:14px}
+.start .lead{margin-bottom:24px}
+.nt h1 .hl{line-height:1.25;padding-bottom:.08em}
+.start .nt h1{font-size:62px;margin-bottom:12px}
+.start .nt h1 .hl{font-size:1.75em;line-height:1.1;margin-top:0;padding-bottom:.06em;font-weight:700;background:linear-gradient(90deg,#22d3ee,#818cf8 55%,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.start .nt h1 .hl small{font-size:.42em;font-weight:600;vertical-align:.55em;margin-right:.15em}
+/* HTML presentation mode */
+@media screen{
+  body.present{background:#05081a;overflow:hidden;height:100vh}
+  body.present #deck{position:fixed;inset:0}
+  body.present section.s{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--k,1));box-shadow:0 0 60px rgba(0,0,0,.5)}
+  body.present section.s.on{display:flex}
+}
+.start .nt h1 .hl{display:table;padding-bottom:0;line-height:1.22}
+/* all links slide */
+.lkgrid{flex:1;margin:4px 56px 14px 56px;padding:18px 22px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;grid-auto-flow:column;grid-template-rows:repeat(11,1fr);gap:6px 18px;
+  background:#fff;border:1px solid #e6e9f4;border-radius:24px;box-shadow:0 18px 40px -18px rgba(30,41,99,.25),0 2px 6px rgba(30,41,99,.05);position:relative;z-index:1}
+.lkgrid a.lk{display:flex;align-items:center;gap:12px;padding:4px 12px;border-radius:12px;background:#f6f7fe;border:1px solid #e6e9fb;text-decoration:none;font-weight:400;color:#1f2937;min-width:0}
+.lkgrid a.lk::after{content:none}
+.lk .n{flex:none;min-width:46px;height:28px;padding:0 8px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#4f46e5,#0891b2);color:#fff;font:700 15px/1 'Segoe UI',sans-serif}
+.lk .w{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.lk b{font-size:16px;color:#0b1437;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk b em{font-style:normal;color:#4338ca}
+.lk i{font-style:normal;font-size:14.5px;color:#4f46e5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk .go{flex:none;color:#6366f1;font-weight:700;font-size:18px}
+.lkgrid{min-height:0;padding:12px 18px;gap:5px 16px;margin-bottom:10px}
+.lkgrid a.lk{padding:2px 12px;gap:10px}
+.lk .w{line-height:1.12}
+.lk b{font-size:15.5px}
+.lk i{font-size:14px}
+.lk .n{height:26px}
+.lk .w{line-height:1.24}
+.lkgrid a.lk{padding:1px 12px}
+.lkgrid{gap:4px 16px}
+/* slider controls (HTML only) */
+@media screen{
+  body.present section.s.on{animation:sfade .35s ease}
+  @keyframes sfade{from{opacity:0}to{opacity:1}}
+  #ctl{position:fixed;left:0;right:0;bottom:0;z-index:20;background:linear-gradient(transparent,rgba(5,8,26,.92) 35%);padding:26px 22px 14px;transition:opacity .4s;font-family:'Segoe UI',sans-serif}
+  body.idle #ctl{opacity:0}
+  body.idle{cursor:none}
+  #ctl .bar{height:5px;border-radius:5px;background:rgba(255,255,255,.15);margin-bottom:12px;overflow:hidden}
+  #ctl .fill{height:100%;background:linear-gradient(90deg,#22d3ee,#818cf8,#e879f9);transition:width .3s}
+  #ctl .row{display:flex;align-items:center;gap:10px}
+  #ctl .info{flex:1;display:flex;align-items:baseline;gap:14px;color:#c7d2fe;min-width:0}
+  #ctl .cnt{font-weight:700;color:#fff;font-size:16px;white-space:nowrap}
+  #ctl .ttl{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #ctl .b{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;height:40px;padding:0 16px;font:600 15px 'Segoe UI',sans-serif;cursor:pointer}
+  #ctl .b:hover{background:rgba(129,140,248,.35)}
+  #ctl .b:disabled{opacity:.3;cursor:default}
+  #ctl .prev,#ctl .next{width:52px;padding:0;font-size:20px;background:linear-gradient(135deg,#4f46e5,#0891b2);border:0}
+  #ovw{display:none;position:fixed;inset:0;z-index:30;background:rgba(5,8,26,.96);overflow:auto;padding:22px 30px 40px;font-family:'Segoe UI',sans-serif}
+  #ovw.open{display:block}
+  #ovw .ovh{display:flex;align-items:baseline;gap:16px;color:#c7d2fe;margin-bottom:16px}
+  #ovw .ovh b{color:#fff;font-size:24px}
+  #ovw .ovg{display:grid;grid-template-columns:repeat(auto-fill,minmax(256px,1fr));gap:16px}
+  #ovw .th{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:10px;cursor:pointer;outline:2px solid transparent;transition:outline-color .2s,transform .2s}
+  #ovw .th:hover{outline-color:#818cf8;transform:translateY(-2px)}
+  #ovw .th.cur{outline:3px solid #22d3ee}
+  #ovw .th section.s{display:flex!important;position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(var(--tk,.2));pointer-events:none;animation:none}
+  #ovw .tn{position:absolute;left:8px;bottom:6px;background:rgba(5,8,26,.8);color:#fff;font:700 13px 'Segoe UI';padding:2px 8px;border-radius:6px}
+}
+/* slider: keep the slide above the control bar so nothing is covered */
+@media screen{
+  body.present section.s{top:var(--top,50%)}
+  #ctl{background:#05081a;padding:8px 18px 10px;height:68px;border-top:1px solid rgba(255,255,255,.08)}
+  #ctl .bar{margin-bottom:8px;height:4px}
+  #ctl .b{height:38px}
+  body.idle #ctl{opacity:.35}
+}
+</style></head><body><div id="deck"><section class="s note start">
+  <div class="nt">
+    <div class="tag">AI Workshop</div>
+    <h1>How AI Works <span class="hl"><small>with</small> LangChain</span></h1>
+    <p class="lead">From Traditional AI, Generative AI and LLMs to RAG, MCP and AI Agents — and how <b class="lc">LangChain</b> connects AI models with our own data, tools and applications.</p>
+    <div class="howto">
+      <div><b>How each topic is explained</b><span>Definition → Example → Why do we use it? → Live Demo</span></div>
+      <div><b>Links &#8599;</b><span>Highlighted links open a live demo or resource. In the PDF, use <em>Ctrl + Click</em> to open them in a new tab.</span></div>
+      <div><b>Visual summaries</b><span>An illustrated slide follows most topics to recap the idea.</span></div>
+    </div>
+  </div>
+  <div class="ft"><span>How AI Works</span><span class="pg"></span></div>
+</section>
+</div><div id="endnote" hidden>
+<section class="s note end">
+  <div class="nt">
+    <div class="tag">Closing Note</div>
+    <h1>Thank You</h1>
+    <p class="lead">Traditional AI predicts, Generative AI creates, and Agentic AI plans and acts.</p>
+    <div class="howto">
+      <div><b>What we covered</b><span>LLM fundamentals → Knowledge retrieval &amp; RAG → Memory, Tool Calling, MCP &amp; AI Agents → LangChain</span></div>
+      <div><b>Next step</b><span>Our practical project: connect an LLM with our own data using LangChain.js with Node.js.</span></div>
+      <div><b>Questions</b><span>Open for questions and discussion.</span></div>
+    </div>
+  </div>
+  <div class="ft"><span>How AI Works</span><span class="pg"></span></div>
+</section>
+</div><div id="src"><div data-k="cover"><strong>Objective:</strong> To understand how AI works, explore the fundamental concepts of AI, Generative AI, LLMs and Agentic AI, and learn how to connect existing AI models with our own data, tools and applications. </div>
+<div data-k="topic">01. Choosing the Right Programming Language — Python vs Node.js</div>
+<p class="blk">AI applications can be built using Python or JavaScript with Node.js. Python is recommended because it is easy to learn and has many AI libraries. Node.js is also a good choice for web developers. The core AI concepts remain the same in both. </p>
+<div data-k="topic">02. Traditional AI, Generative AI &amp; Agentic AI</div>
+<p class="blk"><strong>Traditional AI:</strong> A type of AI that analyses data and uses learned patterns or predefined rules to make predictions, classifications and decisions.</p>
+<h4 class="blk"><strong>Examples:</strong></h4>
+<ul class="blk"><li>Detecting spam emails.</li></ul>
+<ul class="blk"><li>Recommending products based on purchase history.</li></ul>
+<p class="blk"><strong>Generative AI:</strong> A type of AI that generates new content such as text, images, videos, audio and code based on learned patterns and user instructions.</p>
+<h4 class="blk"><strong>Examples:</strong></h4>
+<ul class="blk"><li>Using ChatGPT to answer questions or generate code.</li></ul>
+<ul class="blk"><li>Using Sora to generate videos from text prompts.</li></ul>
+<p class="blk"><strong>Agentic AI:</strong> A type of AI that understands goals, plans steps, uses tools and performs actions to complete tasks.</p>
+<h4 class="blk"><strong>Examples:</strong></h4>
+<ul class="blk"><li>Checking team members' availability and scheduling a meeting.</li></ul>
+<ul class="blk"><li>Analysing expenses, generating charts and preparing a monthly report.</li></ul>
+<p class="blk"><strong>Key Difference:</strong> Traditional AI predicts, Generative AI creates, and Agentic AI plans and acts.</p>
+<div data-k="img" data-n="01"></div>
+<div data-k="topic">03. Large Language Models (LLMs)</div>
+<p class="blk"><strong>Definition:</strong> An LLM is an AI model trained on large amounts of data to understand and generate human language by predicting the next token.</p>
+<p class="blk"><strong>Training Data:</strong> Books, articles, websites, research papers, documentation, programming code and human conversations.</p>
+<p class="blk"><strong>Examples:</strong> GPT, Gemini, Claude, Llama and DeepSeek.</p>
+<p class="blk"><strong>Knowledge Cutoff:</strong> An LLM's built-in knowledge depends on its training data. It does not automatically learn new information after training.</p>
+<h3 class="blk">Types of LLMs</h3>
+<ul class="blk"><li><strong>Closed-Source:</strong> Proprietary models generally accessed through APIs. Examples: GPT, Claude and Gemini.</li></ul>
+<ul class="blk"><li><strong>Open-Weight:</strong> Models that can be downloaded, customized and run locally, subject to their licenses. Examples: Llama, Gemma and DeepSeek-R1.</li></ul>
+<h3 class="blk">Important Terms</h3>
+<ul class="blk"><li><strong>Parameters (1B, 7B, 70B):</strong> The number of learned numerical values within a model. B stands for Billion.</li></ul>
+<ul class="blk"><li><strong>Quantization:</strong> Reducing model weights' precision to lower memory requirements.</li></ul>
+<ul class="blk"><li><strong>Context Window:</strong> The number of tokens a model can process within a context.</li></ul>
+<ul class="blk"><li><strong>MoE (Mixture of Experts):</strong> An architecture that activates selected expert networks during processing.</li></ul>
+<ul class="blk"><li><strong>RAM/VRAM:</strong> System and GPU memory required to run AI models.</li></ul>
+<h3 class="blk">Useful Platforms</h3>
+<ul class="blk"><li><strong><a href="https://huggingface.co/models" target="_blank" rel="noopener">Hugging Face</a></strong><strong>:</strong> Explore, compare and download AI models.</li></ul>
+<ul class="blk"><li><strong><a href="https://canirunllm.dev" target="_blank" rel="noopener">CanIRunLLM</a></strong><strong>:</strong> Check estimated model memory requirements and hardware compatibility.</li></ul>
+<ul class="blk"><li><strong><a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a></strong><strong>:</strong> Download and run LLMs locally.</li></ul>
+<p class="blk"><strong>Key Point:</strong> Choose an LLM based on your task, model capabilities and available hardware.</p>
+<div data-k="img" data-n="02"></div>
+<div data-k="topic">04. Important AI Terminologies — From LLMs to AI Agents</div>
+<h3 class="blk">LLM Fundamentals</h3>
+<ul class="blk"><li>Prompt</li></ul>
+<ul class="blk"><li>System Prompt</li></ul>
+<ul class="blk"><li>Prompt Engineering</li></ul>
+<ul class="blk"><li>Tokenizer</li></ul>
+<ul class="blk"><li>Tokens</li></ul>
+<ul class="blk"><li>Context Window</li></ul>
+<ul class="blk"><li>Temperature</li></ul>
+<ul class="blk"><li>Hallucination</li></ul>
+<h3 class="blk">Knowledge Retrieval and RAG</h3>
+<ul class="blk"><li>Chunking</li></ul>
+<ul class="blk"><li>Embedding Model</li></ul>
+<ul class="blk"><li>Embeddings</li></ul>
+<ul class="blk"><li>Vector Database</li></ul>
+<ul class="blk"><li>Similarity Search</li></ul>
+<ul class="blk"><li>Semantic Search</li></ul>
+<ul class="blk"><li>Retriever</li></ul>
+<ul class="blk"><li>Retrieval-Augmented Generation (RAG)</li></ul>
+<ul class="blk"><li>Fine-Tuning</li></ul>
+<h3 class="blk">Agentic AI Fundamentals</h3>
+<ul class="blk"><li>Memory</li></ul>
+<ul class="blk"><li>Tool Calling</li></ul>
+<ul class="blk"><li>Model Context Protocol (MCP)</li></ul>
+<ul class="blk"><li>AI Agents</li></ul>
+<div data-k="topic">4.1 Prompt</div>
+<p class="blk"><strong>Definition:</strong> A prompt is an instruction, question or input given to an AI model to generate a desired response.</p>
+<h4 class="blk"><strong>Examples:</strong></h4>
+<ul class="blk"><li>“Explain what LangChain is.”</li></ul>
+<ul class="blk"><li>“Write a professional email requesting leave.”</li></ul>
+<p class="blk"><strong>Why do we use it?</strong> To communicate our requirements to the AI model and guide it towards the expected output.</p>
+<div data-k="img" data-n="03"></div>
+<div data-k="topic">4.2 System Prompt</div>
+<p class="blk"><strong>Definition:</strong> A system prompt is a set of instructions provided to an AI model to define its role, behaviour, tone and rules.</p>
+<h4 class="blk"><strong>Example:</strong></h4>
+<ul class="blk"><li>“You are a senior software developer. Explain everything using simple language.”</li></ul>
+<ul class="blk"><li>“You are an expense management assistant. Answer questions using verified transaction data only.”</li></ul>
+<p class="blk"><strong>Why do we use it?</strong> To guide the AI's behaviour and maintain consistent responses throughout an application.</p>
+<p class="blk"><strong>Key Difference:</strong> A system prompt defines how the AI should behave, while a user prompt defines what the AI should do.</p>
+<div data-k="img" data-n="04"></div>
+<div data-k="topic">4.3 Prompt Engineering</div>
+<p class="blk"><strong>Definition:</strong> Prompt Engineering is the process of designing and improving instructions to get more accurate, relevant and useful responses from an AI model.</p>
+<h4 class="blk"><strong>Example:</strong></h4>
+<ul class="blk"><li><strong>Basic Prompt:</strong> Create a social media post about AI.</li></ul>
+<ul class="blk"><li><strong>Engineered Prompt:</strong> Create a professional LinkedIn post about AI automation. Start with an engaging hook, use simple language, keep it under 100 words and include three hashtags.</li></ul>
+<p class="blk"><strong>Why do we use it?</strong> To improve response quality, reduce ambiguity and generate content according to specific requirements.</p>
+<div data-k="img" data-n="05"></div>
+<div data-k="topic">4.4 Tokenizer</div>
+<p class="blk"><strong>Definition:</strong> A tokenizer is a component that breaks text into smaller units called tokens and converts them into numerical IDs that an AI model can process.</p>
+<p class="blk"><strong>Why do we use it?</strong> AI models process numerical data, so a tokenizer converts human-readable text into a format that the model can process.</p>
+<p class="blk"><strong>Live Demo:</strong> <a href="https://platform.openai.com/tokenizer" target="_blank" rel="noopener">OpenAI Tokenizer</a></p>
+<p class="blk"><strong>Live Demo:</strong> <a href="https://tiktokenizer.vercel.app" target="_blank" rel="noopener">Tiktokenizer</a> </p>
+<div data-k="img" data-n="06"></div>
+<p class="blk"><strong>Token ID:</strong> A token ID is a unique numerical identifier assigned to a token by a tokenizer, allowing the AI model to identify and process it.</p>
+<div data-k="topic">4.5 Tokens</div>
+<p class="blk"><strong>Definition:</strong> Tokens are small units of text, such as words, parts of words, or symbols, that an AI model processes to understand input and generate responses.</p>
+<h4 class="blk"><strong>Types of Tokens:</strong></h4>
+<ul class="blk"><li><strong>Input Tokens:</strong> Text sent to the AI model.</li></ul>
+<ul class="blk"><li><strong>Output Tokens:</strong> Text generated by the AI model.</li></ul>
+<h4 class="blk"><strong>Why do we need to understand tokens?</strong></h4>
+<ul class="blk"><li>To understand AI model pricing.</li></ul>
+<ul class="blk"><li>To manage context window limits.</li></ul>
+<ul class="blk"><li>To optimize API usage and costs.</li></ul>
+<p class="blk"><strong>Live Demo:</strong> <a href="https://platform.openai.com/tokenizer" target="_blank" rel="noopener">OpenAI Tokenizer</a></p>
+<div data-k="img" data-n="07"></div>
+<div data-k="topic">4.6 Context Window</div>
+<p class="blk"><strong>Definition:</strong> A context window is the maximum number of tokens an AI model can process at one time, including instructions, conversation history, documents and generated responses.</p>
+<h4 class="blk"><strong>Why do we use it?</strong></h4>
+<ul class="blk"><li>To handle long conversations.</li></ul>
+<ul class="blk"><li>To process large documents.</li></ul>
+<ul class="blk"><li>To maintain relevant information during a conversation.</li></ul>
+<h4 class="blk"><strong>What happens when the limit is exceeded?</strong></h4>
+<p class="blk">The application may remove older messages, summarize the conversation, or return an error.</p>
+<div data-k="img" data-n="08"></div>
+<h4 class="blk"><strong>Context Window = Maximum information an LLM can process at one time.</strong> </h4>
+<div data-k="topic">4.7 Temperature</div>
+<p class="blk"><strong>Definition:</strong> Temperature is a model parameter that controls how predictable or varied the AI's responses are.</p>
+<div data-k="img" data-n="09"></div>
+<h4 class="blk"><strong>Live Demo: Temperature &amp; Sampling</strong></h4>
+<p class="blk"><a href="https://bitbootcamp.com/play/temperature" target="_blank" rel="noopener">https://bitbootcamp.com/play/temperature</a></p>
+<div data-k="topic">4.8 Hallucination</div>
+<p class="blk"><strong>Definition:</strong> Hallucination occurs when an AI model generates incorrect or made-up information and presents it as if it were correct.</p>
+<p class="blk"><strong>Example:</strong> Suppose we build a company HR chatbot.</p>
+<p class="blk"><strong>User:</strong> How many paid leaves do I get every year?</p>
+<ul class="blk"><li><strong>AI Response:</strong> You get 30 paid leaves.</li></ul>
+<ul class="blk"><li><strong>Actual Company Policy:</strong> Employees get 18 paid leaves.</li></ul>
+<p class="blk">AI has generated an incorrect answer without having the actual company information.</p>
+<div data-k="topic">4.9 Chunking</div>
+<p class="blk"><strong>Definition:</strong> Chunking is the process of dividing large documents or text into smaller, manageable pieces called chunks.</p>
+<p class="blk"><strong>Example:</strong> Suppose we are building a Company HR Chatbot using a 100-page employee handbook.</p>
+<p class="blk">The document is divided into smaller chunks, such as:</p>
+<ul class="blk"><li><strong>Chunk 1:</strong> Leave Policy</li></ul>
+<ul class="blk"><li><strong>Chunk 2:</strong> Work Timings</li></ul>
+<ul class="blk"><li><strong>Chunk 3:</strong> Salary Policy</li></ul>
+<ul class="blk"><li><strong>Chunk 4:</strong> Holiday Policy</li></ul>
+<p class="blk">When an employee asks about paid leaves, the system retrieves the relevant Leave Policy chunk instead of sending the entire document to the AI model.</p>
+<h4 class="blk"><strong>Important Parameters:</strong></h4>
+<ul class="blk"><li><strong>Chunk Size:</strong> Defines the maximum size of each chunk.</li></ul>
+<ul class="blk"><li><strong>Chunk Overlap:</strong> Repeats some content between consecutive chunks to preserve context and continuity.</li></ul>
+<h4 class="blk"><strong>Why do we use it?</strong></h4>
+<ul class="blk"><li>To process large documents efficiently.</li></ul>
+<ul class="blk"><li>To reduce unnecessary token usage and API costs.</li></ul>
+<ul class="blk"><li>To improve information retrieval.</li></ul>
+<ul class="blk"><li>To prepare data for embeddings, vector databases and RAG.</li></ul>
+<h4 class="blk"><strong>Live Demo:</strong></h4>
+<ul class="blk"><li><a href="https://tryrag.io/chunking-visualizer" target="_blank" rel="noopener">https://tryrag.io/chunking-visualizer</a></li></ul>
+<div data-k="img" data-n="10"></div>
+<div data-k="topic">4.10 Embedding Model</div>
+<p class="blk"><strong>Definition:</strong> An embedding model is an AI model that converts text into numerical vectors that represent its semantic meaning.</p>
+<p class="blk"><strong>Example:</strong> Suppose we have two sentences:</p>
+<ul class="blk"><li>"I need a holiday."</li></ul>
+<ul class="blk"><li>"I want to take leave."</li></ul>
+<p class="blk">Although both sentences use different words, their meanings are similar. An embedding model generates vectors that are close to each other in vector space.</p>
+<h4 class="blk"><strong>Popular Embedding Models:</strong></h4>
+<ul class="blk"><li>OpenAI — text-embedding-3-small</li></ul>
+<ul class="blk"><li>OpenAI — text-embedding-3-large</li></ul>
+<ul class="blk"><li>Google — Gemini Embedding</li></ul>
+<ul class="blk"><li>Hugging Face — all-MiniLM-L6-v2</li></ul>
+<h4 class="blk"><strong>Why do we use it?</strong></h4>
+<ul class="blk"><li>To represent the meaning of text mathematically.</li></ul>
+<ul class="blk"><li>To find similar documents and sentences.</li></ul>
+<ul class="blk"><li>To generate vectors for vector databases.</li></ul>
+<ul class="blk"><li>To implement semantic search and RAG.</li></ul>
+<h4 class="blk"><strong>Live Demo:</strong></h4>
+<p class="blk"><a href="https://taubyte.com/tools/embedder" target="_blank" rel="noopener">https://taubyte.com/tools/embedder</a></p>
+<p class="blk">Select an embedding model, enter some text and click Generate Embedding to see its numerical vector.</p>
+<p class="blk"><strong>Connection with Previous Topic:</strong> Chunking divides large documents into smaller pieces of text. An embedding model then converts these chunks into numerical vectors that represent their semantic meaning.</p>
+<div data-k="img" data-n="11"></div>
+<p class="blk"><strong>Vector Dimension:</strong> Vector dimension is the number of numerical values in an embedding vector used to represent the information and semantic meaning of data.</p>
+<p class="blk"><strong>Example:</strong> If an embedding model converts a product description into a vector containing 384 numerical values, its vector dimension is 384.</p>
+<p class="blk"><strong>Example:</strong> Suppose we have an e-commerce product named "Black Cotton T-Shirt."</p>
+<p class="blk">An embedding model converts its description into a numerical vector:</p>
+<ul class="blk"><li>[0.82, 0.45, 0.63] — 3 Dimensions</li></ul>
+<ul class="blk"><li>[0.82, 0.45, 0.63, 0.91, 0.25] — 5 Dimensions</li></ul>
+<ul class="blk"><li>[0.82, 0.45, 0.63, ...] — 384 Dimensions, if the model generates 384 values.</li></ul>
+<p class="blk">These vectors help the system find relevant products when users search for phrases such as "comfortable summer clothes" or "casual black outfit."</p>
+<div data-k="img" data-n="12"></div>
+<div data-k="topic">4.11 Embeddings</div>
+<p class="blk"><strong>Definition:</strong> Embeddings are numerical vector representations of data that capture its meaning, features and relationships.</p>
+<p class="blk"><strong>Example:</strong> Suppose we have three products in an e-commerce store. An embedding model converts their descriptions into numerical vectors:</p>
+<ul class="blk"><li><strong>Black Cotton T-Shirt:</strong> [0.82, 0.45, 0.63]</li></ul>
+<ul class="blk"><li><strong>Casual Cotton Shirt:</strong> [0.80, 0.43, 0.65]</li></ul>
+<ul class="blk"><li><strong>Wireless Headphones:</strong> [-0.35, 0.91, 0.12]</li></ul>
+<p class="blk">The T-shirt and cotton shirt have similar embeddings because they are related products, whereas wireless headphones have a different embedding.</p>
+<p class="blk">These embeddings help the system find relevant products based on meaning rather than exact keywords.</p>
+<h4 class="blk"><strong>Types of Embeddings:</strong></h4>
+<ul class="blk"><li><strong>Text Embeddings:</strong> Represent documents, sentences and text.</li></ul>
+<ul class="blk"><li><strong>Image Embeddings:</strong> Represent images and visual features.</li></ul>
+<ul class="blk"><li><strong>Audio Embeddings:</strong> Represent voice, music and sounds.</li></ul>
+<ul class="blk"><li><strong>Multimodal Embeddings:</strong> Represent different types of data in a shared vector space.</li></ul>
+<h4 class="blk"><strong>Why do we use them?</strong></h4>
+<ul class="blk"><li>To perform semantic search.</li></ul>
+<ul class="blk"><li>To recommend similar products.</li></ul>
+<ul class="blk"><li>To retrieve relevant documents.</li></ul>
+<ul class="blk"><li>To compare data based on meaning.</li></ul>
+<ul class="blk"><li>To build RAG-based AI applications.</li></ul>
+<h4 class="blk"><strong>Embedding Model vs Embedding:</strong></h4>
+<ul class="blk"><li><strong>Embedding Model:</strong> The AI model that generates numerical vectors.</li></ul>
+<ul class="blk"><li><strong>Embedding:</strong> The numerical vector generated by the model.</li></ul>
+<h4 class="blk"><strong>Live Demo:</strong></h4>
+<ul class="blk"><li><a href="https://projector.tensorflow.org" target="_blank" rel="noopener">https://projector.tensorflow.org/</a></li></ul>
+<ul class="blk"><li><a href="https://taubyte.com/tools/embedder" target="_blank" rel="noopener">https://taubyte.com/tools/embedder</a></li></ul>
+<p class="blk"><strong>Connection with Previous Topic:</strong> An embedding model converts text chunks into numerical vectors. These generated vectors are called embeddings.</p>
+<div data-k="img" data-n="13"></div>
+<ul class="blk"><li><strong>Cosine Similarity:</strong> Higher score = Better match. Sorting in descending order.</li></ul>
+<ul class="blk"><li><strong>Cosine Distance:</strong> Lower distance = Better match. Sorting in ascending order.</li></ul>
+<ul class="blk"><li><strong>Rank 1:</strong> Most relevant product.</li></ul>
+<h3 class="blk">Vector</h3>
+<p class="blk"><strong>Definition:</strong> A vector is an ordered collection of numerical values used to represent data mathematically.</p>
+<p class="blk"><strong>Example:</strong> [0.82, 0.45, 0.63]</p>
+<p class="blk">This is a 3-dimensional vector because it contains three numerical values.</p>
+<div data-k="topic">4.12 Vector Database</div>
+<p class="blk"><strong>Definition:</strong> A vector database is a database designed to store, index and search numerical vectors based on their similarity.</p>
+<p class="blk"><strong>Example:</strong> Suppose we are building an e-commerce store with 10,000 products.</p>
+<p class="blk">First, we generate embeddings for all product descriptions and store them in a vector database.</p>
+<ul class="blk"><li>Black Cotton T-Shirt → Embedding + Product Information</li></ul>
+<ul class="blk"><li>Casual Cotton Shirt → Embedding + Product Information</li></ul>
+<ul class="blk"><li>Wireless Headphones → Embedding + Product Information</li></ul>
+<p class="blk">When a user searches for "Comfortable summer clothes," the system generates an embedding for the search query and finds the most relevant products from the vector database.</p>
+<h4 class="blk"><strong>Important Terminologies:</strong></h4>
+<ul class="blk"><li><strong>Index:</strong> A collection of searchable vector records.</li></ul>
+<ul class="blk"><li><strong>Dimensions:</strong> Number of numerical values in each vector.</li></ul>
+<ul class="blk"><li><strong>Metadata:</strong> Additional information such as product name, price, category and colour.</li></ul>
+<ul class="blk"><li><strong>Namespace:</strong> A logical partition inside an index.</li></ul>
+<ul class="blk"><li><strong>Similarity Metric:</strong> A mathematical method used to compare vectors.</li></ul>
+<ul class="blk"><li><strong>Top-K:</strong> The maximum number of matching results to retrieve.</li></ul>
+<ul class="blk"><li><strong>Upsert:</strong> Insert a new record or update an existing record.</li></ul>
+<h4 class="blk"><strong>Popular Vector Databases:</strong></h4>
+<ul class="blk"><li>Pinecone</li></ul>
+<ul class="blk"><li>Qdrant</li></ul>
+<ul class="blk"><li>Weaviate</li></ul>
+<ul class="blk"><li>ChromaDB</li></ul>
+<ul class="blk"><li>Milvus</li></ul>
+<h4 class="blk"><strong>Why do we use it?</strong></h4>
+<ul class="blk"><li>To store and search embeddings efficiently.</li></ul>
+<ul class="blk"><li>To perform semantic search.</li></ul>
+<ul class="blk"><li>To retrieve relevant information from large datasets.</li></ul>
+<ul class="blk"><li>To build recommendation systems and RAG applications.</li></ul>
+<h4 class="blk"><strong>Live Demo:</strong></h4>
+<ul class="blk"><li><a href="https://www.pinecone.io" target="_blank" rel="noopener">https://www.pinecone.io/</a></li></ul>
+<ul class="blk"><li><a href="https://app.pinecone.io" target="_blank" rel="noopener">https://app.pinecone.io/</a></li></ul>
+<p class="blk"><strong>Connection with Previous Topic:</strong> After generating embeddings using an embedding model, we store those embeddings in a vector database for efficient similarity search and retrieval.</p>
+<div data-k="img" data-n="14"></div>
+<div data-k="img" data-n="15"></div>
+<div data-k="topic">4.13 Similarity Search</div>
+<p class="blk"><strong>Definition:</strong> Similarity search is the process of finding the most similar data by comparing numerical vectors.</p>
+<p class="blk"><strong>Example:</strong> Suppose we have a social media poster library and the user searches for "Festival of lights greeting."</p>
+<p class="blk">The system compares the search query's embedding with stored poster embeddings and returns ranked results:</p>
+<ul class="blk"><li><strong>Rank 1:</strong> Diwali Greeting Poster — Score: 0.96</li></ul>
+<ul class="blk"><li><strong>Rank 2:</strong> Festive Diya Poster — Score: 0.89</li></ul>
+<ul class="blk"><li><strong>Rank 3:</strong> New Year Celebration Poster — Score: 0.52</li></ul>
+<ul class="blk"><li><strong>Rank 4:</strong> Business Meeting Poster — Score: 0.12</li></ul>
+<p class="blk">The most similar posters are displayed first.</p>
+<h4 class="blk"><strong>Similarity Metrics:</strong></h4>
+<ul class="blk"><li><strong>Cosine Similarity:</strong> Measures similarity between vector directions.</li></ul>
+<ul class="blk"><li><strong>Euclidean Distance:</strong> Measures the straight-line distance between vectors.</li></ul>
+<ul class="blk"><li><strong>Dot Product:</strong> Measures vector alignment while also considering magnitude.</li></ul>
+<h4 class="blk"><strong>Important Parameters:</strong></h4>
+<ul class="blk"><li><strong>Top-K:</strong> Number of top matching results to retrieve.</li></ul>
+<ul class="blk"><li><strong>Similarity Threshold:</strong> Minimum similarity score required to consider a result relevant.</li></ul>
+<h4 class="blk"><strong>Why do we use it?</strong></h4>
+<ul class="blk"><li>To find similar products, images and documents.</li></ul>
+<ul class="blk"><li>To rank search results by relevance.</li></ul>
+<ul class="blk"><li>To build recommendation systems.</li></ul>
+<ul class="blk"><li>To retrieve relevant information for RAG.</li></ul>
+<h4 class="blk"><strong>Live Demo:</strong></h4>
+<ul class="blk"><li><a href="https://www.prasadkavuri.com/demos/vector-search" target="_blank" rel="noopener">https://www.prasadkavuri.com/demos/vector-search</a></li></ul>
+<ul class="blk"><li><a href="https://vectorwiki.com/tools/cosine-similarity-calculator" target="_blank" rel="noopener">https://vectorwiki.com/tools/cosine-similarity-calculator</a></li></ul>
+<p class="blk"><strong>Connection with Previous Topic:</strong> A vector database stores embeddings, while similarity search compares those embeddings to find the most relevant results.</p>
+<div data-k="img" data-n="16"></div>
+<div data-k="topic">4.14 Semantic Search</div>
+<p class="blk"><strong>Definition:</strong> Semantic search is a search technique that finds relevant information based on the meaning and intent of a user's query rather than relying only on exact keywords.</p>
+<p class="blk"><strong>Example:</strong> Suppose we have a poster library containing a "Diwali Celebration Poster."</p>
+<p class="blk">A user can search for the same poster in different ways:</p>
+<ul class="blk"><li>Diwali greeting</li></ul>
+<ul class="blk"><li>Festival of lights</li></ul>
+<ul class="blk"><li>Indian festival celebration</li></ul>
+<ul class="blk"><li>Festive diya design</li></ul>
+<p class="blk">Semantic search can identify the related meaning of these queries and return relevant Diwali posters, even when the exact keywords are different.</p>
+<h4 class="blk"><strong>Types of Search:</strong></h4>
+<ul class="blk"><li><strong>Keyword Search:</strong> Finds information based on matching words.</li></ul>
+<ul class="blk"><li><strong>Semantic Search:</strong> Finds information based on meaning and intent.</li></ul>
+<ul class="blk"><li><strong>Hybrid Search:</strong> Combines keyword search and semantic search.</li></ul>
+<h4 class="blk"><strong>Why do we use it?</strong></h4>
+<ul class="blk"><li>To improve search relevance.</li></ul>
+<ul class="blk"><li>To support natural language queries.</li></ul>
+<ul class="blk"><li>To find related information despite different wording.</li></ul>
+<ul class="blk"><li>To build intelligent search engines, chatbots and RAG applications.</li></ul>
+<h4 class="blk"><strong>Real-World Applications:</strong></h4>
+<ul class="blk"><li>E-commerce product search.</li></ul>
+<ul class="blk"><li>Social media template search.</li></ul>
+<ul class="blk"><li>Company document search.</li></ul>
+<ul class="blk"><li>Customer support knowledge bases.</li></ul>
+<h4 class="blk"><strong>Live Demo:</strong></h4>
+<p class="blk"><a href="https://qdrant.tech/demo" target="_blank" rel="noopener">https://qdrant.tech/demo/</a></p>
+<p class="blk">Select the Startup Discovery demo to compare keyword, semantic and hybrid search.</p>
+<p class="blk"><strong>Connection with Previous Topic:</strong> Similarity search compares vectors mathematically, while semantic search uses this technique to find information based on meaning.</p>
+<div data-k="topic">4.15 Retriever</div>
+<p class="blk"><strong>Definition:</strong> A retriever is a component that finds and returns relevant information from a data source based on a user's query.</p>
+<p class="blk"><strong>Example:</strong> Suppose we are building a Company HR Chatbot using 100 company documents.</p>
+<p class="blk">An employee asks, "How many paid leaves do I get?"</p>
+<p class="blk">The retriever searches the vector database and returns relevant chunks:</p>
+<ul class="blk"><li>Leave Policy — 18 paid leaves per year.</li></ul>
+<ul class="blk"><li>Employee Benefits — Additional leave benefits.</li></ul>
+<ul class="blk"><li>Leave Application Process — Steps to apply for leave.</li></ul>
+<p class="blk">These retrieved chunks are then provided to the LLM to generate an answer.</p>
+<h4 class="blk"><strong>Workflow:</strong></h4>
+<p class="blk">User Query → Embedding Model → Retriever → Vector Database → Relevant Chunks → LLM</p>
+<h4 class="blk"><strong>Why do we use it?</strong></h4>
+<ul class="blk"><li>To retrieve relevant information from stored data.</li></ul>
+<ul class="blk"><li>To provide external knowledge to LLMs.</li></ul>
+<ul class="blk"><li>To reduce unnecessary token consumption.</li></ul>
+<ul class="blk"><li>To implement RAG-based applications.</li></ul>
+<h4 class="blk"><strong>Vector Database vs Retriever:</strong></h4>
+<ul class="blk"><li><strong>Vector Database:</strong> Stores and searches embeddings.</li></ul>
+<ul class="blk"><li><strong>Retriever:</strong> Retrieves relevant information from a vector database or another data source and passes it to the application.</li></ul>
+<h4 class="blk"><strong>Live Demo:</strong></h4>
+<p class="blk"><a href="https://tryrag.io/?utm_source=chatgpt.com" target="_blank" rel="noopener">https://tryrag.io/</a></p>
+<p class="blk">Upload a document, ask a question and observe the retrieved chunks.</p>
+<p class="blk"><strong>Connection with Previous Topic:</strong> Semantic search helps identify relevant information based on meaning. A retriever uses search techniques to collect that information for further processing.</p>
+<div data-k="img" data-n="17"></div>
+<div data-k="topic">4.16 RAG (Retrieval-Augmented Generation)</div>
+<p class="blk"><strong>Definition:</strong> RAG is a technique that retrieves relevant information from external data sources and provides it to an LLM to generate informed and context-based responses.</p>
+<p class="blk"><strong>Example:</strong> Suppose we are building a Company HR Chatbot.</p>
+<p class="blk">An employee asks, "What is our company's work-from-home policy?"</p>
+<p class="blk"><strong>Without RAG:</strong> The LLM may provide a general answer or generate incorrect information because it does not have access to the company's actual policy.</p>
+<p class="blk"><strong>With RAG:</strong> The system retrieves the actual work-from-home policy from the company documents and provides it to the LLM to generate a relevant answer.</p>
+<h4 class="blk"><strong>How does RAG work?</strong></h4>
+<ul class="blk"><li><strong>Retrieval:</strong> Find relevant information from the data source.</li></ul>
+<ul class="blk"><li><strong>Augmentation:</strong> Add the retrieved information to the LLM's prompt.</li></ul>
+<ul class="blk"><li><strong>Generation:</strong> Generate an answer using the provided information.</li></ul>
+<h4 class="blk"><strong>Complete RAG Workflow:</strong></h4>
+<h4 class="blk"><strong>Step 1 — Data Ingestion:</strong></h4>
+<p class="blk">Documents → Text Extraction → Chunking → Embedding Model → Embeddings → Vector Database</p>
+<h4 class="blk"><strong>Step 2 — Retrieval and Generation:</strong></h4>
+<p class="blk">User Query → Query Embedding → Retriever → Vector Database → Relevant Chunks → Prompt + Context → LLM → Final Response</p>
+<h4 class="blk"><strong>Why do we use RAG?</strong></h4>
+<ul class="blk"><li>To connect LLMs with our own data.</li></ul>
+<ul class="blk"><li>To reduce hallucinations.</li></ul>
+<ul class="blk"><li>To access updated and organization-specific information.</li></ul>
+<ul class="blk"><li>To generate relevant answers without retraining the LLM.</li></ul>
+<ul class="blk"><li>To provide answers supported by source documents.</li></ul>
+<h4 class="blk"><strong>Real-World Applications:</strong></h4>
+<ul class="blk"><li>Chat with PDF.</li></ul>
+<ul class="blk"><li>Company HR Assistant.</li></ul>
+<ul class="blk"><li>Customer Support Chatbot.</li></ul>
+<ul class="blk"><li>AI Expense Manager.</li></ul>
+<ul class="blk"><li>Internal Knowledge Assistant.</li></ul>
+<h4 class="blk"><strong>Live Demo:</strong></h4>
+<p class="blk"><a href="https://tryrag.io/?utm_source=chatgpt.com" target="_blank" rel="noopener">https://tryrag.io/</a></p>
+<p class="blk"><strong>Connection with Previous Topic:</strong> A retriever finds relevant information, while RAG combines retrieval with an LLM to generate the final response.</p>
+<div data-k="img" data-n="18"></div>
+<div data-k="topic">4.17 Fine-Tuning</div>
+<p class="blk"><strong>Definition:</strong> Fine-tuning is the process of further training an existing AI model on a specific dataset to improve its performance, behaviour or response style for a particular task.</p>
+<p class="blk"><strong>Example:</strong> Suppose we are building an AI Social Media Post Generator for our company.</p>
+<p class="blk">A general LLM generates social media posts in different styles. However, we want every post to follow our company's specific tone, writing style and content format.</p>
+<p class="blk">We prepare a training dataset containing examples of:</p>
+<ul class="blk"><li>Previously approved social media posts.</li></ul>
+<ul class="blk"><li>Brand-specific writing styles.</li></ul>
+<ul class="blk"><li>Expected captions and hashtags.</li></ul>
+<ul class="blk"><li>User prompts and ideal responses.</li></ul>
+<p class="blk">We fine-tune an existing model using this dataset so that it learns our preferred response style.</p>
+<h4 class="blk"><strong>Workflow:</strong></h4>
+<p class="blk">Pre-trained Model + Custom Training Dataset → Fine-Tuning → Customized AI Model</p>
+<h4 class="blk"><strong>RAG vs Fine-Tuning:</strong></h4>
+<ul class="blk"><li><strong>RAG:</strong> Provides relevant external information to an existing model without changing its parameters.</li></ul>
+<ul class="blk"><li><strong>Fine-Tuning:</strong> Further trains an existing model and updates its parameters or trainable adapters.</li></ul>
+<h4 class="blk"><strong>Why do we use it?</strong></h4>
+<ul class="blk"><li>To customize AI behaviour and response style.</li></ul>
+<ul class="blk"><li>To improve performance on specialized tasks.</li></ul>
+<ul class="blk"><li>To generate more consistent responses.</li></ul>
+<ul class="blk"><li>To adapt models to specific business requirements.</li></ul>
+<h4 class="blk"><strong>Useful Platform:</strong></h4>
+<ul class="blk"><li><a href="https://huggingface.co/docs/autotrain/?utm_source=chatgpt.com" target="_blank" rel="noopener">https://huggingface.co/docs/autotrain/</a></li></ul>
+<ul class="blk"><li><a href="https://unsloth.ai/?utm_source=chatgpt.com" target="_blank" rel="noopener">https://unsloth.ai/</a></li></ul>
+<p class="blk"><strong>Connection with Previous Topic:</strong> RAG provides relevant knowledge at the time of answering, whereas fine-tuning modifies the model through additional training.</p>
+<div data-k="img" data-n="19"></div>
+<div data-k="img" data-n="20"></div>
+<div data-k="topic">4.18 Memory</div>
+<p class="blk"><strong>Definition:</strong> Memory is a mechanism that allows an AI application to store and retrieve previous interactions, user preferences and relevant information for future responses.</p>
+<p class="blk"><strong>Example:</strong> Suppose we are building an AI Personal Assistant.</p>
+<ul class="blk"><li><strong>User:</strong> My name is Rahul, and I am a JavaScript developer.</li></ul>
+<ul class="blk"><li><strong>AI:</strong> Nice to meet you, Rahul!</li></ul>
+<ul class="blk"><li><strong>User:</strong> Recommend a programming course for me.</li></ul>
+<ul class="blk"><li><strong>AI:</strong> Rahul, I recommend an Advanced JavaScript course.</li></ul>
+<p class="blk">The AI uses previously provided information to generate a personalized response.</p>
+<h4 class="blk"><strong>Types of Memory:</strong></h4>
+<ul class="blk"><li><strong>Short-Term Memory:</strong> Maintains conversation history within the current session or thread.</li></ul>
+<ul class="blk"><li><strong>Long-Term Memory:</strong> Stores relevant user information and preferences across different conversations.</li></ul>
+<h4 class="blk"><strong>Where can we store memory?</strong></h4>
+<ul class="blk"><li>Redis</li></ul>
+<ul class="blk"><li>PostgreSQL</li></ul>
+<ul class="blk"><li>MongoDB</li></ul>
+<ul class="blk"><li>Vector Databases</li></ul>
+<ul class="blk"><li>LangGraph Memory Store</li></ul>
+<h4 class="blk"><strong>Context Window vs Memory:</strong></h4>
+<ul class="blk"><li><strong>Context Window:</strong> How much information an LLM can process at one time.</li></ul>
+<ul class="blk"><li><strong>Memory:</strong> How an application stores and retrieves information for future use.</li></ul>
+<h4 class="blk"><strong>Why do we use it?</strong></h4>
+<ul class="blk"><li>To maintain conversation continuity.</li></ul>
+<ul class="blk"><li>To personalize AI responses.</li></ul>
+<ul class="blk"><li>To avoid asking users for the same information repeatedly.</li></ul>
+<ul class="blk"><li>To build intelligent AI assistants and agents.</li></ul>
+<h4 class="blk"><strong>Useful Documentation:</strong></h4>
+<p class="blk"><a href="https://docs.langchain.com/?utm_source=chatgpt.com" target="_blank" rel="noopener">https://docs.langchain.com/</a></p>
+<p class="blk"><strong>Connection with Previous Topic:</strong> RAG retrieves relevant external knowledge, while memory helps retrieve previous interactions, user preferences and past experiences.</p>
+<div data-k="img" data-n="21"></div>
+<div data-k="topic">4.19 Tool Calling (Function Calling)</div>
+<p class="blk"><strong>Definition:</strong> Tool calling allows an AI model to interact with external systems, databases and APIs to retrieve information or perform specific actions.</p>
+<p class="blk"><strong>Example:</strong> Suppose we have an application with a database containing registered users.</p>
+<p class="blk">The admin asks the AI:</p>
+<p class="blk">"Show me the list of all registered users."</p>
+<p class="blk">The AI requests the getAllUsers() function. Our application executes the function after checking the admin's permissions, retrieves the records from the database and provides the results to the AI.</p>
+<h4 class="blk"><strong>Other Examples:</strong></h4>
+<ul class="blk"><li>"Show me users who registered today." → getTodayUsers()</li></ul>
+<ul class="blk"><li>"Show me all pending orders." → getPendingOrders()</li></ul>
+<ul class="blk"><li>"How many active users do we have?" → getActiveUserCount()</li></ul>
+<ul class="blk"><li>"Send an email to this customer." → sendEmail()</li></ul>
+<div data-k="img" data-n="22"></div>
+<h4 class="blk"><strong>Tool Calling Workflow:</strong></h4>
+<p class="blk">User Request → LLM Selects Function → Application Executes Function → Database Returns Data → LLM Generates Response.</p>
+<div data-k="topic">4.20 MCP (Model Context Protocol)</div>
+<p class="blk"><strong>Definition:</strong> MCP is an open standard that allows AI applications to connect with external tools, databases and services in a common and standardized way.</p>
+<p class="blk"><strong>Example:</strong> Suppose we have a company application, and we want to make its functionality available to multiple AI assistants, such as Claude, Cursor and our own AI application.</p>
+<p class="blk">Instead of building separate integrations for each AI assistant, we can create an MCP server that exposes our application's tools:</p>
+<ul class="blk"><li>getAllUsers()</li></ul>
+<ul class="blk"><li>getPendingOrders()</li></ul>
+<ul class="blk"><li>getMonthlyExpenses()</li></ul>
+<ul class="blk"><li>sendEmail()</li></ul>
+<p class="blk">MCP-compatible AI applications can connect to this server and use the available tools, subject to permissions.</p>
+<h4 class="blk"><strong>Important Components:</strong></h4>
+<ul class="blk"><li><strong>MCP Host:</strong> The AI application that the user interacts with.</li></ul>
+<ul class="blk"><li><strong>MCP Client:</strong> Connects the AI application to an MCP server.</li></ul>
+<ul class="blk"><li><strong>MCP Server:</strong> Exposes tools, resources and reusable prompts.</li></ul>
+<h4 class="blk"><strong>Workflow:</strong></h4>
+<p class="blk">User → AI Application → MCP Client → MCP Server → Database / APIs / Tools</p>
+<h4 class="blk"><strong>Tool Calling vs MCP:</strong></h4>
+<ul class="blk"><li><strong>Tool Calling:</strong> Enables AI to select and request specific functions.</li></ul>
+<ul class="blk"><li><strong>MCP:</strong> Provides a standardized way to discover, connect to and use external tools.</li></ul>
+<h4 class="blk"><strong>Why do we use it?</strong></h4>
+<ul class="blk"><li>To reduce custom integration development.</li></ul>
+<ul class="blk"><li>To reuse tools across multiple AI applications.</li></ul>
+<ul class="blk"><li>To connect AI with external systems through a common protocol.</li></ul>
+<ul class="blk"><li>To make AI agents more extensible.</li></ul>
+<h4 class="blk"><strong>Useful Websites:</strong></h4>
+<ul class="blk"><li><a href="https://modelcontextprotocol.io" target="_blank" rel="noopener">https://modelcontextprotocol.io/</a></li></ul>
+<ul class="blk"><li><a href="https://github.com/modelcontextprotocol/servers" target="_blank" rel="noopener">https://github.com/modelcontextprotocol/servers</a></li></ul>
+<p class="blk"><strong>Connection with Previous Topic:</strong> Tool calling allows AI models to request functions, while MCP standardizes how AI applications connect to external tools and services.</p>
+<div data-k="img" data-n="23"></div>
+<div data-k="topic">4.21 AI Agents</div>
+<p class="blk"><strong>Definition:</strong> An AI Agent is an AI-powered system that understands a goal, makes decisions, selects appropriate tools and performs actions to complete a task.</p>
+<p class="blk"><strong>Example:</strong> Suppose we have an AI-powered Office Assistant.</p>
+<p class="blk">The user asks, "Prepare a monthly sales report and send it to my manager."</p>
+<p class="blk">The AI agent performs the following steps:</p>
+<ul class="blk"><li>Understands the user's request.</li></ul>
+<ul class="blk"><li>Retrieves monthly sales data from the company database.</li></ul>
+<ul class="blk"><li>Analyzes sales performance.</li></ul>
+<ul class="blk"><li>Generates a report with charts and summaries.</li></ul>
+<ul class="blk"><li>Prepares an email with the report attached.</li></ul>
+<ul class="blk"><li>Requests user approval and sends the email.</li></ul>
+<p class="blk">The user provides a goal, and the AI agent determines the steps and tools required to achieve it.</p>
+<h4 class="blk"><strong>Core Components:</strong></h4>
+<ul class="blk"><li><strong>LLM:</strong> Understands instructions.</li></ul>
+<ul class="blk"><li><strong>Reasoning:</strong> Makes decisions.</li></ul>
+<ul class="blk"><li><strong>Planning:</strong> Determines the required steps.</li></ul>
+<ul class="blk"><li><strong>Memory:</strong> Maintains relevant information.</li></ul>
+<ul class="blk"><li><strong>Tools:</strong> Performs specific operations.</li></ul>
+<ul class="blk"><li><strong>Execution:</strong> Carries out tasks.</li></ul>
+<h4 class="blk"><strong>LLM vs AI Agent:</strong></h4>
+<ul class="blk"><li><strong>LLM:</strong> Generates a response.</li></ul>
+<ul class="blk"><li><strong>AI Agent:</strong> Uses an LLM to make decisions and perform tasks.</li></ul>
+<h4 class="blk"><strong>Why do we use AI Agents?</strong></h4>
+<ul class="blk"><li>To automate repetitive tasks.</li></ul>
+<ul class="blk"><li>To execute complex, multi-step workflows.</li></ul>
+<ul class="blk"><li>To reduce manual effort.</li></ul>
+<ul class="blk"><li>To connect AI with real-world applications.</li></ul>
+<h4 class="blk"><strong>Popular Frameworks:</strong></h4>
+<ul class="blk"><li>LangChain</li></ul>
+<ul class="blk"><li>LangGraph</li></ul>
+<ul class="blk"><li>CrewAI</li></ul>
+<ul class="blk"><li>AutoGen</li></ul>
+<p class="blk"><strong>Connection with Previous Topics:</strong> AI agents combine the concepts we have learned to move beyond generating responses and start performing meaningful tasks.</p>
+<div data-k="img" data-n="24"></div>
+<div data-k="topic">05. Introduction to LangChain</div>
+<p class="blk"><strong>Definition:</strong> LangChain is an open-source framework that simplifies the development of AI-powered applications by connecting LLMs with external data, tools, APIs, memory and other components.</p>
+<div data-k="topic">5.1 Why Do We Need LangChain?</div>
+<p class="blk">Suppose we want to build an AI-powered application using Gemini.</p>
+<p class="blk">Using the Gemini API directly, we can generate AI responses. However, if we want to build an advanced application, we may also need to implement:</p>
+<ul class="blk"><li>Prompt management</li></ul>
+<ul class="blk"><li>Document loading</li></ul>
+<ul class="blk"><li>Text chunking</li></ul>
+<ul class="blk"><li>Embedding generation</li></ul>
+<ul class="blk"><li>Vector database integration</li></ul>
+<ul class="blk"><li>Information retrieval</li></ul>
+<ul class="blk"><li>Conversation memory</li></ul>
+<ul class="blk"><li>Tool calling</li></ul>
+<ul class="blk"><li>Structured output</li></ul>
+<ul class="blk"><li>AI agents</li></ul>
+<p class="blk">We can implement all these functionalities manually, but LangChain provides reusable components and integrations that simplify the development process.</p>
+<div data-k="topic">5.2 What Can We Build Using LangChain?</div>
+<ul class="blk"><li>AI-powered search engines.</li></ul>
+<ul class="blk"><li>Chat with PDF applications.</li></ul>
+<ul class="blk"><li>Customer support assistants.</li></ul>
+<ul class="blk"><li>AI expense managers.</li></ul>
+<ul class="blk"><li>Company knowledge assistants.</li></ul>
+<ul class="blk"><li>AI agents and automated workflows.</li></ul>
+<div data-k="topic">5.3 Supported Programming Languages</div>
+<ul class="blk"><li>Python</li></ul>
+<ul class="blk"><li>JavaScript / TypeScript</li></ul>
+<p class="blk">For our practical project, we will use <strong>LangChain.js with Node.js.</strong></p>
+<div data-k="topic">5.4 Official Resources</div>
+<ul class="blk"><li>Website: <a href="https://www.langchain.com" target="_blank" rel="noopener">https://www.langchain.com/</a></li></ul>
+<ul class="blk"><li>Documentation: <a href="https://docs.langchain.com" target="_blank" rel="noopener">https://docs.langchain.com/</a></li></ul>
+<ul class="blk"><li>GitHub: <a href="https://github.com/langchain-ai/langchainjs" target="_blank" rel="noopener">https://github.com/langchain-ai/langchainjs</a></li></ul>
+<div data-k="img" data-n="25"></div>
+<div data-k="img" data-n="26"></div></div><script>(function () {
+  const BASE = 29, MIN = 26, MAX = 36;
+  const src = document.getElementById('src'), deck = document.getElementById('deck');
+  let title = '', body = null;
+  function header(t) {
+    const m = t.match(/^(\d+(?:\.\d+)?)\.?\s+(.*)$/);
+    const num = m ? m[1] : '', text = m ? m[2] : t;
+    return '<div class="hd">' + (num ? '<span class="num">' + num + '</span>' : '') + '<h2></h2></div>';
+  }
+  function newSlide(t) {
+    const s = document.createElement('section'); s.className = 's'; s.dataset.title = t;
+    s.innerHTML = header(t) + '<div class="bd"></div><div class="ft"><span>How AI Works</span><span class="pg"></span></div>';
+    const m = t.match(/^(\d+(?:\.\d+)?)\.?\s+(.*)$/);
+    s.querySelector('h2').textContent = m ? m[2] : t; if (m) s.dataset.num = m[1].split('.')[0].padStart(2, '0');
+    deck.appendChild(s); body = s.querySelector('.bd'); body.style.fontSize = BASE + 'px'; return s;
+  }
+  src.querySelectorAll('p.blk').forEach((p) => { const f = p.firstElementChild; if (!f || f.tagName !== 'STRONG' || p.firstChild !== f) return; const t = f.textContent.trim(); if (/^Definition/i.test(t)) p.classList.add('def'); else if (/^Why /i.test(t)) p.classList.add('why'); else if (/^Key /i.test(t)) p.classList.add('key'); });
+  const ov = (bd) => bd.scrollHeight > bd.clientHeight + 1;
+  for (const el of Array.from(src.children)) {
+    const k = el.dataset.k;
+    if (k === 'cover') { const s = document.createElement('section'); s.className = 's cover'; s.innerHTML = '<div class="cv">' + el.innerHTML + '</div><div class="ft"><span>How AI Works</span><span class="pg"></span></div>'; deck.appendChild(s); body = null; continue; }
+    if (k === 'topic') { title = el.textContent; newSlide(title); continue; }
+    if (k === 'img') { const s = document.createElement('section'); s.className = 's im'; s.innerHTML = '<img src="imgj/img' + el.dataset.n + '.jpg">'; deck.appendChild(s); body = null; continue; }
+    if (!body) newSlide(title);
+    body.appendChild(el);
+    if (ov(body)) {
+      body.removeChild(el);
+      const prev = body.lastElementChild;
+      const carry = (prev && (prev.tagName === 'H4' || prev.tagName === 'H3')) ? prev : null;
+      if (carry) body.removeChild(carry);
+      newSlide(title);
+      if (carry) body.appendChild(carry);
+      body.appendChild(el);
+    }
+  }
+  document.querySelectorAll('section.s[data-title]').forEach((s) => { if (!s.querySelector('.bd').children.length) s.remove(); });
+  // merge a small leftover continuation back into the previous slide of the same topic
+  const secs = [...document.querySelectorAll('section.s')];
+  for (let i = secs.length - 1; i > 0; i--) {
+    const s = secs[i], p = secs[i - 1];
+    if (!s.dataset.title || !p.dataset.title || s.dataset.title !== p.dataset.title) continue;
+    const sb = s.querySelector('.bd'), pb = p.querySelector('.bd');
+    if (sb.children.length > 4) continue;
+    const moved = [...sb.children]; moved.forEach((c) => pb.appendChild(c));
+    let f = BASE, ok = false; while (f >= MIN) { pb.style.fontSize = f + 'px'; if (!ov(pb)) { ok = true; break; } f--; }
+    if (ok) s.remove(); else { pb.style.fontSize = BASE + 'px'; moved.forEach((c) => sb.appendChild(c)); }
+  }
+  // grow text to fill each slide
+  document.querySelectorAll('section.s .bd').forEach((bd) => { let f = parseInt(bd.style.fontSize) || BASE; while (f < MAX) { bd.style.fontSize = (f + 1) + 'px'; if (ov(bd)) { bd.style.fontSize = f + 'px'; break; } f++; } });
+  // all links slide (second last page)
+  (function () {
+    const seen = new Set(), L = [];
+    document.querySelectorAll('section.s[data-title] .bd a').forEach((a) => {
+      const u = a.href.replace(/[?&]utm_source=[^&#]*/, '');
+      const key = u.replace(/\/$/, '');
+      if (seen.has(key)) return; seen.add(key);
+      const t = a.closest('section').dataset.title, m = t.match(/^(\d+(?:\.\d+)?)\.?\s+(.*)$/);
+      const txt = a.textContent.trim();
+      let name = /^https?:/.test(txt) ? '' : txt;
+      if (!name) { const p = a.closest('p,li'); const pre = p ? p.textContent.split(txt)[0].trim() : ''; if (/:$/.test(pre) && !/^Live Demo/i.test(pre) && pre.length < 30) name = pre.replace(/:$/, ''); }
+      L.push({ num: m ? m[1] : '', topic: m ? m[2] : t, name, u, show: key.replace(/^https?:\/\/(www\.)?/, '') });
+    });
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const rows = L.map((l) => '<a class="lk" href="' + esc(l.u) + '" target="_blank" rel="noopener"><span class="n">' + esc(l.num) + '</span><span class="w"><b>' + esc(l.topic) + (l.name ? ' <em>· ' + esc(l.name) + '</em>' : '') + '</b><i>' + esc(l.show) + '</i></span><span class="go">&#8599;</span></a>').join('');
+    deck.insertAdjacentHTML('beforeend', '<section class="s links"><div class="hd"><span class="num">&#8599;</span><h2>All Links &amp; Resources</h2></div><div class="lkgrid">' + rows + '</div><div class="ft"><span>How AI Works</span><span class="pg"></span></div></section>');
+  })();
+  // closing note
+  const end = document.getElementById('endnote'); deck.insertAdjacentHTML('beforeend', end.innerHTML); end.remove();
+  const all = [...document.querySelectorAll('section.s')];
+  all.forEach((s, i) => { const p = s.querySelector('.pg'); if (p) p.textContent = (i + 1) + ' / ' + all.length; });
+  src.remove(); document.body.setAttribute('data-done', '1');
+})();
+// slider / presentation mode for the HTML file (skipped when printing the PDF headless)
+(function () {
+  if (/Headless/.test(navigator.userAgent)) return;
+  const S = [...document.querySelectorAll('section.s')], N = S.length;
+  let i = Math.max(0, Math.min(N - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
+  // safety: if this browser renders text bigger than when the deck was built, shrink that slide's text until it fits
+  document.querySelectorAll('section.s .bd').forEach((bd) => { let f = parseInt(getComputedStyle(bd).fontSize); while (bd.scrollHeight > bd.clientHeight + 1 && f > 18) { f--; bd.style.fontSize = f + 'px'; } });
+  document.body.classList.add('present');
+  const titleOf = (s) => { const h = s.querySelector('h2,h1'); return h ? h.textContent.trim() : (s.classList.contains('im') ? 'Visual summary' : 'Objective'); };
+  // control bar
+  const ui = document.createElement('div'); ui.id = 'ctl';
+  ui.innerHTML = '<div class="bar"><div class="fill"></div></div>' +
+    '<div class="row"><button class="b prev" title="Previous (←)">&#8592;</button>' +
+    '<div class="info"><span class="cnt"></span><span class="ttl"></span></div>' +
+    '<button class="b grid" title="All slides (G)">&#9638; All slides</button>' +
+    '<button class="b fs" title="Full screen (F)">&#x26F6; Full screen</button>' +
+    '<button class="b next" title="Next (→)">&#8594;</button></div>';
+  document.body.appendChild(ui);
+  // overview grid
+  const ov = document.createElement('div'); ov.id = 'ovw';
+  ov.innerHTML = '<div class="ovh"><b>All slides</b><span>Click a slide to open it · Esc to close</span></div><div class="ovg"></div>';
+  const g = ov.querySelector('.ovg');
+  S.forEach((s, j) => { const t = document.createElement('div'); t.className = 'th'; const c = s.cloneNode(true); c.classList.remove('on'); c.removeAttribute('style'); t.appendChild(c); t.insertAdjacentHTML('beforeend', '<span class="tn">' + (j + 1) + '</span>'); t.onclick = () => { closeOv(); show(j); }; g.appendChild(t); });
+  document.body.appendChild(ov);
+  const fill = ui.querySelector('.fill'), cnt = ui.querySelector('.cnt'), ttl = ui.querySelector('.ttl');
+  const BAR = 68;
+  const fit = () => { const h = innerHeight - BAR; document.documentElement.style.setProperty('--k', Math.min(innerWidth / 1280, h / 720)); document.documentElement.style.setProperty('--top', (h / 2) + 'px'); };
+  function show(n) {
+    i = Math.max(0, Math.min(N - 1, n));
+    S.forEach((s, j) => s.classList.toggle('on', j === i));
+    fill.style.width = ((i + 1) / N * 100) + '%'; cnt.textContent = (i + 1) + ' / ' + N; ttl.textContent = titleOf(S[i]);
+    ui.querySelector('.prev').disabled = i === 0; ui.querySelector('.next').disabled = i === N - 1;
+    [...g.children].forEach((t, j) => t.classList.toggle('cur', j === i));
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  const openOv = () => { ov.classList.add('open'); const t0 = g.children[0]; if (t0) document.documentElement.style.setProperty('--tk', t0.clientWidth / 1280); const c = g.children[i]; c && c.scrollIntoView({ block: 'center' }); };
+  const closeOv = () => ov.classList.remove('open');
+  const fs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  ui.querySelector('.prev').onclick = () => show(i - 1);
+  ui.querySelector('.next').onclick = () => show(i + 1);
+  ui.querySelector('.grid').onclick = () => ov.classList.contains('open') ? closeOv() : openOv();
+  ui.querySelector('.fs').onclick = fs;
+  // auto-hide controls
+  let hideT; const wake = () => { document.body.classList.remove('idle'); clearTimeout(hideT); hideT = setTimeout(() => document.body.classList.add('idle'), 2500); };
+  addEventListener('mousemove', wake); addEventListener('mousedown', wake); wake();
+  addEventListener('resize', fit);
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeOv(); return; }
+    if (e.key === 'g' || e.key === 'G') { ov.classList.contains('open') ? closeOv() : openOv(); return; }
+    if (ov.classList.contains('open')) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { show(i + 1); e.preventDefault(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { show(i - 1); e.preventDefault(); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(N - 1);
+    else if (e.key === 'f' || e.key === 'F') fs();
+  });
+  document.getElementById('deck').addEventListener('click', (e) => { if (e.target.closest('a')) return; show(e.clientX < innerWidth / 3 ? i - 1 : i + 1); });
+  fit(); show(i);
+})();
+</script></body></html>
